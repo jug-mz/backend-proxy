@@ -8,7 +8,8 @@ import static de.jugmz.mobilizon.FakeMobilizonClient.UPCOMING_ID;
 import static de.jugmz.mobilizon.FakeMobilizonClient.UPCOMING_UUID;
 import static io.restassured.RestAssured.given;
 import static org.hamcrest.Matchers.containsString;
-import static org.hamcrest.Matchers.endsWith;
+import static org.hamcrest.Matchers.equalTo;
+import static org.hamcrest.Matchers.matchesPattern;
 import static org.hamcrest.Matchers.not;
 import static org.hamcrest.Matchers.stringContainsInOrder;
 import static org.hamcrest.Matchers.startsWith;
@@ -62,7 +63,11 @@ class PageControllerTest {
                 .statusCode(200)
                 .contentType(HTML_UTF8)
                 .body(containsString("<title>Kommendes Event &lt;Java &amp; Co&gt; - JUG Mainz</title>"))
-                .body(containsString("<meta property=\"og:title\" content=\"Kommendes Event &lt;Java &amp; Co&gt; - JUG Mainz\">"))
+                .body(containsString("<meta property=\"og:title\" content=\"Kommendes Event &lt;Java &amp; Co&gt;\">"))
+                .body(containsString("<meta property=\"og:site_name\" content=\"JUG Mainz\">"))
+                .body(containsString("<meta property=\"og:image\" content=\"https://test.jug-mz.example/img/og-image.png\">"))
+                .body(containsString("<meta name=\"twitter:card\" content=\"summary_large_image\">"))
+                .body(containsString("<link rel=\"canonical\" href=\"https://test.jug-mz.example/event/" + UPCOMING_ID + "\">"))
                 .body(containsString("<meta property=\"og:url\" content=\"https://test.jug-mz.example/event/" + UPCOMING_ID + "\">"))
                 .body(not(containsString("<script")));
     }
@@ -107,7 +112,7 @@ class PageControllerTest {
                 .when().get("/event.html?id=" + UPCOMING_ID)
                 .then()
                 .statusCode(301)
-                .header("Location", endsWith("/event/" + UPCOMING_ID));
+                .header("Location", equalTo("https://test.jug-mz.example/event/" + UPCOMING_ID));
     }
 
     @Test
@@ -116,7 +121,7 @@ class PageControllerTest {
                 .when().get("/event.html")
                 .then()
                 .statusCode(301)
-                .header("Location", endsWith("/"));
+                .header("Location", equalTo("https://test.jug-mz.example/"));
     }
 
     @Test
@@ -125,7 +130,7 @@ class PageControllerTest {
                 .when().get("/index.html")
                 .then()
                 .statusCode(301)
-                .header("Location", endsWith("/"));
+                .header("Location", equalTo("https://test.jug-mz.example/"));
     }
 
     @Test
@@ -143,5 +148,48 @@ class PageControllerTest {
                 .then()
                 .statusCode(200)
                 .contentType(startsWith("text/css"));
+    }
+
+    @Test
+    void indexHasMetadataForLinkPreviews() {
+        given().when().get("/")
+                .then()
+                .statusCode(200)
+                .body(containsString("<title>JUG Mainz</title>"))
+                .body(containsString("<meta name=\"description\" content=\"Die JUG Mainz ist die Community"))
+                .body(containsString("<meta property=\"og:title\" content=\"JUG Mainz\">"))
+                .body(containsString("<meta property=\"og:description\" content=\"Die JUG Mainz ist die Community"))
+                .body(containsString("<meta property=\"og:url\" content=\"https://test.jug-mz.example/\">"))
+                .body(containsString("<meta property=\"og:image\" content=\"https://test.jug-mz.example/img/og-image.png\">"))
+                .body(containsString("<meta name=\"twitter:card\" content=\"summary_large_image\">"))
+                .body(containsString("<meta name=\"twitter:image\" content=\"https://test.jug-mz.example/img/og-image.png\">"));
+    }
+
+    @Test
+    void eventDescriptionStartsWithDateAndVenueAndSkipsHeadings() {
+        given().when().get("/event/" + UPCOMING_ID)
+                .then()
+                .statusCode(200)
+                .body(matchesPattern("(?s).*<meta property=\"og:description\" content=\""
+                        + "\\d{2}\\.\\d{2}\\.\\d{4} \\d{2}:\\d{2} Uhr, ilume informatik ag: Beschreibung mit Backslash\">.*"))
+                .body(not(containsString("content=\"Über das Event")));
+    }
+
+    @Test
+    void previewImageIsServed() {
+        given().when().get("/img/og-image.png")
+                .then()
+                .statusCode(200)
+                .contentType("image/png");
+    }
+
+    @Test
+    void errorPagesHaveNoCanonicalUrl() {
+        given().when().get("/event/12345")
+                .then()
+                .statusCode(404)
+                .body(containsString("<title>Event nicht gefunden - JUG Mainz</title>"))
+                .body(not(containsString("og:url")))
+                .body(not(containsString("rel=\"canonical\"")));
     }
 }

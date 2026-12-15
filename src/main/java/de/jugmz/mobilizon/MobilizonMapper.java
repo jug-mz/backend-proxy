@@ -1,5 +1,6 @@
 package de.jugmz.mobilizon;
 
+import de.jugmz.general.Texts;
 import de.jugmz.meetup.EventDto;
 import de.jugmz.mobilizon.model.Event;
 import jakarta.enterprise.context.ApplicationScoped;
@@ -36,7 +37,9 @@ public class MobilizonMapper {
         String eventGroupName = groupName;
         boolean isPartnerEvent = false;
 
-        return new EventDto(id, name, 0, 0, status, eventDate, venue, link, iCalLink, details, eventGroupName, isPartnerEvent);
+        String summary = Texts.plainText(details);
+
+        return new EventDto(id, name, 0, 0, status, eventDate, venue, link, iCalLink, details, summary, eventGroupName, isPartnerEvent);
     }
 
 }
