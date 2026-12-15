@@ -26,9 +26,9 @@ public class CacheHeaderFilter {
 
     public void registerMyFilter(@Observes Filters filters) {
         filters.register(rc -> {
-            if (longCacheableContent.stream().anyMatch(fileExtension -> rc.normalisedPath().endsWith(fileExtension))) {
+            if (longCacheableContent.stream().anyMatch(fileExtension -> rc.normalizedPath().endsWith(fileExtension))) {
                 rc.response().putHeader(EXPIRES_HEADER, buildDateStringPlusDays(365));
-            } else if (mediumCacheableContent.stream().anyMatch(fileExtension -> rc.normalisedPath().endsWith(fileExtension))) {
+            } else if (mediumCacheableContent.stream().anyMatch(fileExtension -> rc.normalizedPath().endsWith(fileExtension))) {
                 rc.response().putHeader(EXPIRES_HEADER, buildDateStringPlusDays(30));
             }
             rc.next();

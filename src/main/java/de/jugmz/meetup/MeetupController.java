@@ -9,7 +9,7 @@ import de.jugmz.mobilizon.model.Event;
 import org.eclipse.microprofile.faulttolerance.Fallback;
 import org.eclipse.microprofile.faulttolerance.Retry;
 import org.eclipse.microprofile.faulttolerance.Timeout;
-import org.eclipse.microprofile.metrics.annotation.Counted;
+import io.micrometer.core.annotation.Counted;
 
 import jakarta.enterprise.context.ApplicationScoped;
 import jakarta.inject.Inject;
@@ -39,7 +39,7 @@ public class MeetupController {
 
     @GET
     @Path("/upcoming")
-    @Counted(name = "serviceCallsUpcoming")
+    @Counted("serviceCallsUpcoming")
     @Timeout(value = 1000L)
     @Retry(abortOn = SocketException.class)
     @Fallback(value = MobilizonUpcomingFallbackHandler.class)
@@ -53,7 +53,7 @@ public class MeetupController {
 
     @GET
     @Path("/past")
-    @Counted(name = "serviceCallsPast")
+    @Counted("serviceCallsPast")
     @Timeout(value = 1000L)
     @Retry(abortOn = SocketException.class)
     @Fallback(value = MobilizonPastFallbackHandler.class)
@@ -66,7 +66,7 @@ public class MeetupController {
 
     @GET
     @Path("/{id}")
-    @Counted(name = "serviceCallsEventById")
+    @Counted("serviceCallsEventById")
     @Timeout(value = 1000L)
     @Retry(abortOn = SocketException.class)
     @Fallback(value = MobilizonEventByIdFallbackHandler.class)
