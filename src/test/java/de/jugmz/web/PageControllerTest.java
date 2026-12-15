@@ -1,0 +1,147 @@
+package de.jugmz.web;
+
+import io.quarkus.test.junit.QuarkusTest;
+import org.junit.jupiter.api.Test;
+
+import static de.jugmz.mobilizon.FakeMobilizonClient.UNKNOWN_UUID;
+import static de.jugmz.mobilizon.FakeMobilizonClient.UPCOMING_ID;
+import static de.jugmz.mobilizon.FakeMobilizonClient.UPCOMING_UUID;
+import static io.restassured.RestAssured.given;
+import static org.hamcrest.Matchers.containsString;
+import static org.hamcrest.Matchers.endsWith;
+import static org.hamcrest.Matchers.not;
+import static org.hamcrest.Matchers.stringContainsInOrder;
+import static org.hamcrest.Matchers.startsWith;
+
+@QuarkusTest
+class PageControllerTest {
+
+    private static final String HTML_UTF8 = "text/html;charset=UTF-8";
+
+    @Test
+    void indexRendersEventsOnTheServer() {
+        given().when().get("/")
+                .then()
+                .statusCode(200)
+                .contentType(HTML_UTF8)
+                .body(not(containsString("<script")))
+                .body(stringContainsInOrder(
+                        "Kommende Events",
+                        "Heutiges Event",
+                        "Kommendes Event",
+                        "Vergangene Events",
+                        "Vergangenes Event"))
+                .body(containsString("href=\"/event/" + UPCOMING_ID + "\""));
+    }
+
+    @Test
+    void indexEscapesEventTitles() {
+        given().when().get("/")
+                .then()
+                .statusCode(200)
+                .body(containsString("Kommendes Event &lt;Java &amp; Co&gt;"))
+                .body(not(containsString("<Java & Co>")));
+    }
+
+    @Test
+    void indexShowsSponsorsAndPartners() {
+        given().when().get("/")
+                .then()
+                .statusCode(200)
+                .body(containsString("/img/sponsors/qaware.svg"))
+                .body(containsString("/img/sponsors/ilume.svg"))
+                .body(containsString("/img/sponsors/lambdaschmiede.svg"))
+                .body(containsString("/img/partners/jax.jpg"))
+                .body(containsString("/img/partners/javaland.png"));
+    }
+
+    @Test
+    void eventPageHasMetadataForLinkPreviews() {
+        given().when().get("/event/" + UPCOMING_ID)
+                .then()
+                .statusCode(200)
+                .contentType(HTML_UTF8)
+                .body(containsString("<title>Kommendes Event &lt;Java &amp; Co&gt; - JUG Mainz</title>"))
+                .body(containsString("<meta property=\"og:title\" content=\"Kommendes Event &lt;Java &amp; Co&gt; - JUG Mainz\">"))
+                .body(containsString("<meta property=\"og:url\" content=\"https://test.jug-mz.example/event/" + UPCOMING_ID + "\">"))
+                .body(not(containsString("<script")));
+    }
+
+    @Test
+    void eventPageRendersDescriptionAsHtmlWithoutBackslashes() {
+        given().when().get("/event/" + UPCOMING_ID)
+                .then()
+                .statusCode(200)
+                .body(containsString("<h3>Über das Event</h3><p>Beschreibung mit Backslash</p>"))
+                .body(not(containsString("\\")));
+    }
+
+    @Test
+    void eventPageCanBeOpenedByUuidAndPointsToTheNumericId() {
+        given().when().get("/event/" + UPCOMING_UUID)
+                .then()
+                .statusCode(200)
+                .body(containsString("<meta property=\"og:url\" content=\"https://test.jug-mz.example/event/" + UPCOMING_ID + "\">"));
+    }
+
+    @Test
+    void unknownEventIdIsNotFound() {
+        given().when().get("/event/12345")
+                .then()
+                .statusCode(404)
+                .contentType(HTML_UTF8)
+                .body(containsString("Event nicht gefunden"));
+    }
+
+    @Test
+    void unknownEventUuidIsNotFound() {
+        given().when().get("/event/" + UNKNOWN_UUID)
+                .then()
+                .statusCode(404)
+                .body(containsString("Event nicht gefunden"));
+    }
+
+    @Test
+    void formerDetailPageRedirectsToTheNewUrl() {
+        given().redirects().follow(false)
+                .when().get("/event.html?id=" + UPCOMING_ID)
+                .then()
+                .statusCode(301)
+                .header("Location", endsWith("/event/" + UPCOMING_ID));
+    }
+
+    @Test
+    void formerDetailPageWithoutIdRedirectsToTheIndex() {
+        given().redirects().follow(false)
+                .when().get("/event.html")
+                .then()
+                .statusCode(301)
+                .header("Location", endsWith("/"));
+    }
+
+    @Test
+    void formerIndexPageRedirectsToTheRoot() {
+        given().redirects().follow(false)
+                .when().get("/index.html")
+                .then()
+                .statusCode(301)
+                .header("Location", endsWith("/"));
+    }
+
+    @Test
+    void jsonApiIsGone() {
+        given().when().get("/api/meetup/upcoming").then().statusCode(404);
+        given().when().get("/api/meetup/past").then().statusCode(404);
+        given().when().get("/api/meetup/" + UPCOMING_ID).then().statusCode(404);
+        given().when().get("/api/sponsor").then().statusCode(404);
+        given().when().get("/api/partner").then().statusCode(404);
+    }
+
+    @Test
+    void staticResourcesAreStillServed() {
+        given().when().get("/static/css/main-20200114.css")
+                .then()
+                .statusCode(200)
+                .contentType(startsWith("text/css"));
+    }
+}

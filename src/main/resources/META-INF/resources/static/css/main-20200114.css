@@ -10,11 +10,6 @@
 }
 
 @media screen and (max-width: 600px) {
-    header h2 {
-        visibility: hidden;
-        display: none
-    }
-
     .container {
         align-items: start;
     }
@@ -39,7 +34,7 @@
         background-color: #1C1C1E;
     }
 
-    .event, .event>details {
+    .event {
         border-color: #444 !important;
     }
 
@@ -147,12 +142,6 @@ header h1 {
     padding: 12px 0 0
 }
 
-header h2 {
-    color: #fff;
-    margin: 0;
-    padding-bottom: 12px
-}
-
 main {
     max-width: 60ch;
 }
@@ -227,20 +216,8 @@ h3 a {
     border-radius: 999px;
 }
 
-ul.event-list li.event p.date_time:before {
-    content: "\23F0   "
-}
-
-ul.event-list li.event p.venue:before {
-    content: "\1F3E2   "
-}
-
 ul.event-list li.event:last-of-type {
     margin: 0
-}
-
-ul.event-list li.event .hidden {
-    display: none;
 }
 
 ul#sponsor-list {
@@ -273,21 +250,4 @@ ul#partner-list li.partner-panel {
 ul#partner-list li.partner-panel img {
     margin-left: auto;
     margin-right: auto
-}
-
-div.twitter-container {
-    float: none
-}
-
-details > *:nth-child(2) {
-    margin-top: 12px;
-}
-
-.event > details {
-    border-top: 1px solid #ddd;
-    padding-top: 8px;
-}
-
-summary {
-    cursor: default;
 }
