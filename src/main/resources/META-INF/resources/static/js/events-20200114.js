@@ -3,14 +3,15 @@ const templateWithRsvp = `
             <span class="partner-badge">
                 <small>Partner Event</small>
             </span>
-        {{/partnerEvent}}   
+        {{/partnerEvent}}
         <hgroup class="event-header" id="{{id}}">
             <p>{{eventDate}} | {{venue}}</p>
             <h3>
-                {{#partnerEvent}}«{{eventGroupName}}» {{/partnerEvent}}{{name}}  <a href="/#{{id}}">#</a>
+                {{#partnerEvent}}«{{eventGroupName}}» {{/partnerEvent}}{{name}}
             </h3>
         </hgroup>
-             
+
+        <p><a href="/event.html?id={{id}}">Details</a></p>
         <p>
            <a href="{{link}}" target="_blank">Teilnehmen auf Mobilizon</a>
         </p>
@@ -25,32 +26,21 @@ const templateWithRsvp = `
         {{/rsvpLimit}}
     
         <p><a id="ical-link" href="{{iCalLink}}">Termin speichern</a></p>
-        <details>
-            <summary>Details</summary>
-            <div>
-            {{{details}}}
-            </div>
-        </details>
 `;
 
 
 const templateWithoutRsvp = `
      <hgroup id="{{id}}">
         <p>{{eventDate}} | {{venue}}</p>
-        <h3>{{name}} <a href="/#{{id}}">#</a></h3>
+        <h3>{{name}}</h3>
     </hgroup>
-    
+
+        <p><a href="/event.html?id={{id}}">Details</a></p>
         <p>
            <a href="{{link}}" target="_blank">Teilnehmen auf Mobilizon</a>
         </p>
         
-         <p><a id="ical-link" href="{{iCalLink}}">Termin speichern</a></p>
-    <details>
-        <summary>Details</summary>
-        <div>
-        {{{details}}}
-        </div>
-    </details>`;
+         <p><a id="ical-link" href="{{iCalLink}}">Termin speichern</a></p>`;
 
 
 function renderWithTemplate(event, template) {
@@ -76,7 +66,6 @@ const renderUpcoming = async () => {
             if (element.openRsvp < 1) {
                 element.eventFull = true;
             }
-            element.details = element.details.split('\\').join('')
             upcomingEvents.appendChild(renderWithTemplate(element, templateWithRsvp));
         });
     }

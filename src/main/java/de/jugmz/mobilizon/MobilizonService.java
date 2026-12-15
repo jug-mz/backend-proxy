@@ -17,6 +17,7 @@ import java.util.Collection;
 import java.util.Comparator;
 import java.util.List;
 import java.util.Optional;
+import java.util.UUID;
 
 @ApplicationScoped
 public class MobilizonService {
@@ -24,6 +25,7 @@ public class MobilizonService {
     private final static String MEETUP_STATUS_UPCOMING = "upcoming";
     private final static String MEETUP_STATUS_PAST = "past";
     private final static int CACHE_DURATION_IN_SECONDS = 600;
+    private final static int EVENT_LIMIT = 500;
     private static final Logger log = LoggerFactory.getLogger(MobilizonService.class);
 
 
@@ -66,10 +68,55 @@ public class MobilizonService {
         return (cachedEvents == null) ? new ArrayList<>() : cachedEvents;
     }
 
+    /**
+     * Looks up an event by its numeric Mobilizon id or its UUID. Searches the (loaded) event lists first and
+     * falls back to querying Mobilizon directly if the id is a UUID.
+     */
+    public Optional<Event> getEventById(String eventId) {
+        try {
+            Optional<Event> found = findIn(getUpcoming(), eventId).or(() -> findIn(getPast(), eventId));
+            if (found.isPresent()) {
+                return found;
+            }
+        } catch (Exception e) {
+            log.warn("Could not load event lists, trying cache and direct lookup for event '{}'", eventId, e);
+            Optional<Event> cached = getEventByIdFromCache(eventId);
+            if (cached.isPresent()) {
+                return cached;
+            }
+        }
+
+        UUID uuid;
+        try {
+            uuid = UUID.fromString(eventId);
+        } catch (IllegalArgumentException e) {
+            return Optional.empty();
+        }
+        try {
+            return Optional.ofNullable(client.event(uuid));
+        } catch (Exception e) {
+            log.error("Error fetching event by uuid: {}", eventId, e);
+            return Optional.empty();
+        }
+    }
+
+    public Optional<Event> getEventByIdFromCache(String eventId) {
+        return findIn(upcomingCache.getCached(), eventId).or(() -> findIn(pastCache.getCached(), eventId));
+    }
+
+    private static Optional<Event> findIn(List<Event> events, String eventId) {
+        if (events == null || eventId == null) {
+            return Optional.empty();
+        }
+        return events.stream()
+                .filter(event -> eventId.equals(event.id()) || eventId.equals(event.uuid()))
+                .findFirst();
+    }
+
     private List<Event> requestAllUpcomingEvents(String homeId) {
 
         try {
-            return client.group(homeId).organizedEvents().elements()
+            return client.group(homeId, EVENT_LIMIT).organizedEvents().elements()
                     .stream()
                     .filter(event -> event.beginsOn().isAfter(ZonedDateTime.now()))
                     .sorted(Comparator.comparing(Event::beginsOn))
@@ -84,10 +131,10 @@ public class MobilizonService {
     private List<Event> requestAllPastEvents(String homeId) {
 
         try {
-            return client.group(homeId).organizedEvents().elements()
+            return client.group(homeId, EVENT_LIMIT).organizedEvents().elements()
                     .stream()
                     .filter(event -> event.beginsOn().isBefore(ZonedDateTime.now()))
-                    .sorted(Comparator.comparing(Event::beginsOn))
+                    .sorted(Comparator.comparing(Event::beginsOn).reversed())
                     .toList();
         } catch (Exception e) {
             log.error("Upsi", e);
