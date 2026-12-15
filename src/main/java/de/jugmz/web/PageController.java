@@ -1,5 +1,6 @@
 package de.jugmz.web;
 
+import de.jugmz.general.Texts;
 import de.jugmz.meetup.EventDto;
 import de.jugmz.meetup.EventService;
 import de.jugmz.meetup.EventsUnavailableException;
@@ -36,23 +37,31 @@ public class PageController {
 
     static final String HTML = MediaType.TEXT_HTML + ";charset=UTF-8";
     private static final int RETRY_AFTER_SECONDS = 60;
+    private static final int DESCRIPTION_LENGTH = 160;
+    private static final String SITE_TITLE = "JUG Mainz";
+    private static final String SITE_DESCRIPTION = "Die JUG Mainz ist die Community für Java- und JVM-Entwickler:innen "
+            + "im Raum Mainz. Wir organisieren Vorträge und Treffen rund um Java und Softwareentwicklung.";
+    private static final String PREVIEW_IMAGE = "/img/og-image.png";
 
     @CheckedTemplate
     static class Templates {
-        static native TemplateInstance index(List<EventDto> upcoming,
+        static native TemplateInstance index(PageMeta meta,
+                                             List<EventDto> upcoming,
                                              List<EventDto> past,
                                              List<Sponsor> sponsors,
                                              List<Partner> partners);
 
-        static native TemplateInstance event(EventDto event,
-                                             String pageUrl,
+        static native TemplateInstance event(PageMeta meta,
+                                             EventDto event,
                                              List<Sponsor> sponsors,
                                              List<Partner> partners);
 
-        static native TemplateInstance notFound(List<Sponsor> sponsors,
+        static native TemplateInstance notFound(PageMeta meta,
+                                                List<Sponsor> sponsors,
                                                 List<Partner> partners);
 
-        static native TemplateInstance unavailable(List<Sponsor> sponsors,
+        static native TemplateInstance unavailable(PageMeta meta,
+                                                   List<Sponsor> sponsors,
                                                    List<Partner> partners);
     }
 
@@ -74,7 +83,8 @@ public class PageController {
 
     @GET
     public TemplateInstance index() {
-        return Templates.index(eventService.upcoming(), eventService.past(), sponsors(), partners());
+        PageMeta meta = new PageMeta(SITE_TITLE, SITE_TITLE, SITE_DESCRIPTION, baseUrl + "/", previewImage());
+        return Templates.index(meta, eventService.upcoming(), eventService.past(), sponsors(), partners());
     }
 
     /**
@@ -90,20 +100,20 @@ public class PageController {
         } catch (EventsUnavailableException e) {
             return Response.status(Response.Status.SERVICE_UNAVAILABLE)
                     .header(HttpHeaders.RETRY_AFTER, RETRY_AFTER_SECONDS)
-                    .entity(Templates.unavailable(sponsors(), partners()).render())
+                    .entity(Templates.unavailable(errorMeta("Event gerade nicht verfügbar"), sponsors(), partners()).render())
                     .type(HTML)
                     .build();
         }
 
         if (event.isEmpty()) {
             return Response.status(Response.Status.NOT_FOUND)
-                    .entity(Templates.notFound(sponsors(), partners()).render())
+                    .entity(Templates.notFound(errorMeta("Event nicht gefunden"), sponsors(), partners()).render())
                     .type(HTML)
                     .build();
         }
 
-        String pageUrl = baseUrl + "/event/" + event.get().id();
-        return Response.ok(Templates.event(event.get(), pageUrl, sponsors(), partners()).render(), HTML).build();
+        return Response.ok(Templates.event(eventMeta(event.get()), event.get(), sponsors(), partners()).render(), HTML)
+                .build();
     }
 
     /**
@@ -113,17 +123,38 @@ public class PageController {
     @Path("/event.html")
     public Response legacyEvent(@QueryParam("id") String id) {
         if (id == null || id.isBlank()) {
-            return Response.status(Response.Status.MOVED_PERMANENTLY).location(URI.create("/")).build();
+            return legacyIndex();
         }
         return Response.status(Response.Status.MOVED_PERMANENTLY)
-                .location(UriBuilder.fromPath("/event/{id}").build(id))
+                .location(UriBuilder.fromUri(baseUrl).path("/event/{id}").build(id))
                 .build();
     }
 
     @GET
     @Path("/index.html")
     public Response legacyIndex() {
-        return Response.status(Response.Status.MOVED_PERMANENTLY).location(URI.create("/")).build();
+        return Response.status(Response.Status.MOVED_PERMANENTLY).location(URI.create(baseUrl + "/")).build();
+    }
+
+    /**
+     * Starts the description with date and venue, which matter most in a link preview of an event.
+     */
+    private PageMeta eventMeta(EventDto event) {
+        String intro = event.eventDate() + " Uhr, " + event.venue();
+        String description = event.summary().isBlank() ? intro : intro + ": " + event.summary();
+        return new PageMeta(event.name() + " - " + SITE_TITLE,
+                event.name(),
+                Texts.shorten(description, DESCRIPTION_LENGTH),
+                baseUrl + "/event/" + event.id(),
+                previewImage());
+    }
+
+    private PageMeta errorMeta(String headline) {
+        return new PageMeta(headline + " - " + SITE_TITLE, headline, SITE_DESCRIPTION, null, previewImage());
+    }
+
+    private String previewImage() {
+        return baseUrl + PREVIEW_IMAGE;
     }
 
     private List<Sponsor> sponsors() {

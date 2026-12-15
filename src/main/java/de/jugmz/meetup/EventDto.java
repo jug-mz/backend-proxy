@@ -13,6 +13,7 @@ public record EventDto(String id,
                        String link,
                        String iCalLink,
                        String details,
+                       String summary,
                        String eventGroupName,
                        boolean isPartnerEvent) {
 }
