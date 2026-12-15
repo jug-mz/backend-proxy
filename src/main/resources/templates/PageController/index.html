@@ -1,0 +1,65 @@
+{#include layout}
+<h2>Kommende Events</h2>
+<div id="upcoming">
+    <ul id="upcoming-event-list" class="event-list">
+        {#for event in upcoming}
+        <li class="event{#if event.isPartnerEvent} partner-event{/if}">
+            {#if event.isPartnerEvent}
+            <span class="partner-badge">
+                <small>Partner Event</small>
+            </span>
+            {/if}
+            <hgroup class="event-header" id="{event.id}">
+                <p>{event.eventDate} | {event.venue}</p>
+                <h3>{#if event.isPartnerEvent}«{event.eventGroupName}» {/if}{event.name}</h3>
+            </hgroup>
+
+            <p><a href="/event/{event.id}">Details</a></p>
+            <p><a href="{event.link}" target="_blank">Teilnehmen auf Mobilizon</a></p>
+
+            {#if event.rsvpLimit > 0}
+                {#if event.openRsvp < 1}
+                <p class="rsvp">Event ausgebucht, trag dich auf der Warteliste ein!</p>
+                {#else}
+                <p class="rsvp">Noch {event.openRsvp} von {event.rsvpLimit} Plätzen frei!</p>
+                {/if}
+            {/if}
+
+            <p><a href="{event.iCalLink}">Termin speichern</a></p>
+        </li>
+        {#else}
+        <li id="no-upcoming">
+            Unser nächster Termin ist noch nicht angekündigt, das ändern wir bald 😊
+        </li>
+        {/for}
+    </ul>
+</div>
+<section>
+    <h2>Über uns</h2>
+    <p>
+        Die JUG Mainz bietet eine Plattform für Java und JVM Entwickler:innen im Raum
+        Mainz um sich über aktuelle Themen auszutauschen. Seit unserer Gründung im Jahr 2017
+        organisiert unsere Community Vorträge zum Thema Java und Software Entwicklung darüber hinaus. Bei unseren
+        Treffen legen wir Wert auf ein positives soziales Miteinander. <br>
+    </p>
+</section>
+<section>
+    <h2>Vergangene Events</h2>
+    <ul id="past-event-list" class="event-list">
+        {#for event in past}
+        <li class="event">
+            <hgroup id="{event.id}">
+                <p>{event.eventDate} | {event.venue}</p>
+                <h3>{event.name}</h3>
+            </hgroup>
+
+            <p><a href="/event/{event.id}">Details</a></p>
+            <p><a href="{event.link}" target="_blank">Teilnehmen auf Mobilizon</a></p>
+            <p><a href="{event.iCalLink}">Termin speichern</a></p>
+        </li>
+        {#else}
+        <li id="no-past">Keine Events vorhanden</li>
+        {/for}
+    </ul>
+</section>
+{/include}

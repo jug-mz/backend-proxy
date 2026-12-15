@@ -1,0 +1,59 @@
+{#include layout}
+{#title}{event.name} - JUG Mainz{/title}
+{#description}{event.name} - {event.eventDate}{/description}
+{#meta}
+    <meta property="og:title" content="{event.name} - JUG Mainz">
+    <meta property="og:description" content="{event.eventDate} | {event.venue}">
+    <meta property="og:type" content="website">
+    <meta property="og:url" content="{pageUrl}">
+    <meta property="og:site_name" content="JUG Mainz">
+    <meta name="twitter:card" content="summary">
+    <meta name="twitter:title" content="{event.name} - JUG Mainz">
+    <meta name="twitter:description" content="{event.eventDate} | {event.venue}">
+{/meta}
+<section>
+    {#if event.isPartnerEvent}
+    <span class="partner-badge">
+        <small>Partner Event</small>
+    </span>
+    {/if}
+
+    <hgroup class="event-header" id="{event.id}">
+        <p>{event.eventDate} | {event.venue}</p>
+        <h2>{#if event.isPartnerEvent}«{event.eventGroupName}» {/if}{event.name}</h2>
+    </hgroup>
+
+    <p><a href="{event.link}" target="_blank">Teilnehmen auf Mobilizon</a></p>
+
+    {#if event.rsvpLimit > 0}
+        {#if event.openRsvp < 1}
+        <p class="rsvp">Event ausgebucht, trag dich auf der Warteliste ein!</p>
+        {#else}
+        <p class="rsvp">Noch {event.openRsvp} von {event.rsvpLimit} Plätzen frei!</p>
+        {/if}
+    {/if}
+
+    <p><a href="{event.iCalLink}">Termin speichern</a></p>
+
+    <h3>Details zum Event</h3>
+    <div class="event-details">
+        {event.details.raw}
+    </div>
+</section>
+<hr>
+<section>
+    <h2>Über uns</h2>
+    <p>
+        Die JUG Mainz bietet eine Plattform für Java und JVM Entwickler:innen im Raum
+        Mainz um sich über aktuelle Themen auszutauschen. Seit unserer Gründung im Jahr 2017
+        organisiert unsere Community Vorträge zum Thema Java und Software Entwicklung darüber hinaus. Bei
+        unseren Treffen legen wir Wert auf ein positives soziales Miteinander. <br>
+    </p>
+</section>
+<section>
+    <h2>Alle Events</h2>
+    <p>
+        Du findest alle unsere geplanten und vergangenen Events auf der <a href="/">Startseite</a>
+    </p>
+</section>
+{/include}

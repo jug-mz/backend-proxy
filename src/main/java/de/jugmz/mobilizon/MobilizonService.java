@@ -14,7 +14,6 @@ import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
 import java.util.Optional;
-import java.util.UUID;
 
 @ApplicationScoped
 public class MobilizonService {
@@ -58,34 +57,20 @@ public class MobilizonService {
     }
 
     /**
-     * Looks up an event by its numeric Mobilizon id or its UUID. Searches the (loaded) event lists first and
-     * falls back to querying Mobilizon directly if the id is a UUID.
+     * Looks up an event of the group by its numeric Mobilizon id or its UUID.
+     *
+     * @return the event, or empty if the group has no such event
+     * @throws RuntimeException if Mobilizon cannot be reached and the event is not cached
      */
     public Optional<Event> getEventById(String eventId) {
         try {
-            Optional<Event> found = findIn(getUpcoming(), eventId).or(() -> findIn(getPast(), eventId));
-            if (found.isPresent()) {
-                return found;
-            }
-        } catch (Exception e) {
-            log.warn("Could not load event lists, trying cache and direct lookup for event '{}'", eventId, e);
+            return findIn(getUpcoming(), eventId).or(() -> findIn(getPast(), eventId));
+        } catch (RuntimeException e) {
             Optional<Event> cached = getEventByIdFromCache(eventId);
             if (cached.isPresent()) {
                 return cached;
             }
-        }
-
-        UUID uuid;
-        try {
-            uuid = UUID.fromString(eventId);
-        } catch (IllegalArgumentException e) {
-            return Optional.empty();
-        }
-        try {
-            return Optional.ofNullable(client.event(uuid));
-        } catch (Exception e) {
-            log.error("Error fetching event by uuid: {}", eventId, e);
-            return Optional.empty();
+            throw e;
         }
     }
 

@@ -1,3 +1,5 @@
+{@java.util.List<de.jugmz.sponsor.Sponsor> sponsors}
+{@java.util.List<de.jugmz.partner.Partner> partners}
 <!doctype html>
 <html lang="de">
 <head>
@@ -5,17 +7,18 @@
     <meta name="viewport" content="width=device-width,initial-scale=1,shrink-to-fit=no">
     <meta name="theme-color" content="#a81329" media="(prefers-color-scheme: dark)">
     <meta name="theme-color" content="#e20020">
-    <meta name="Description" content="Eine Community für Java Entwickler in Mainz">
+    <meta name="Description" content="{#insert description}Eine Community für Java Entwickler in Mainz{/}">
     <link rel="shortcut icon" href="/favicon.png">
-    <title>Event Details - JUG Mainz</title>
+    <title>{#insert title}JUG Mainz{/}</title>
     <link href="/static/css/main-20200114.css" rel="stylesheet">
     <link href="https://ijug.social/@jug_mz" rel="me">
+    {#insert meta}{/}
 </head>
 <body>
 
 <header>
     <div>
-        <img id="logo" alt="JUG Mainz Duke Maskottchen" src="img/duke.svg">
+        <img id="logo" alt="JUG Mainz Duke Maskottchen" src="/img/duke.svg">
         <hgroup id="header-bar">
             <h1>JUG Mainz</h1>
             <p>Eine Community für Java Entwickler:innen in Mainz</p>
@@ -25,22 +28,31 @@
 
 <div class="container">
     <main>
-        <!-- Event content will be dynamically loaded here by JavaScript -->
-        <section>
-            <p>Event wird geladen...</p>
-        </section>
+        {#insert}{/}
     </main>
     <aside>
         <section>
             <h2>Sponsoren</h2>
             <ul id="sponsor-list">
-
+                {#for sponsor in sponsors}
+                <li class="sponsor-panel">
+                    <a href="{sponsor.url}">
+                        <img src="/img/sponsors/{sponsor.imgName}" alt="{sponsor.name}" width="167">
+                    </a>
+                </li>
+                {/for}
             </ul>
         </section>
         <section>
             <h2>Partner</h2>
             <ul id="partner-list">
-
+                {#for partner in partners}
+                <li class="partner-panel">
+                    <a href="{partner.url}">
+                        <img src="/img/partners/{partner.imgName}" alt="{partner.name}" width="167">
+                    </a>
+                </li>
+                {/for}
             </ul>
         </section>
         <section>
@@ -73,13 +85,11 @@
         <p>E-Mail: mail@jug-mainz.de</p>
         <p>Inhaltlich Verantwortlicher gem. § 55 II RStV: Mikhail Golubev (Anschrift s.o.)</p>
         <p>Ich bin Mitglied des iJUG – Interessenverbund der Java User Groups e.V. (www.ijug.eu)</p>
-        <img id="logo-evil" alt="Evil JUG Mainz Duke Maskottchen" src="img/duke-red.svg">
+        <img id="logo-evil" alt="Evil JUG Mainz Duke Maskottchen" src="/img/duke-red.svg">
         <h2>Datenschutzerklärung</h2>
         <p>Diese Seite sammelt weder deine Daten, noch leitet sie an Dritte weiter.</p>
         <p>Es werden ebenso keine Daten im Browser gespeichert.</p>
     </div>
 </footer>
-<script src="/static/js/mustache.min.js"></script>
-<script src="/static/js/event-detail.js"></script>
 </body>
 </html>

@@ -31,7 +31,8 @@ public class MobilizonMapper {
         }
         String link = apiEvent.url();
         String iCalLink = apiEvent.url() + "/export/ics";
-        String details = apiEvent.description();
+        // Mobilizon descriptions can contain escaping backslashes which must not show up on the page
+        String details = apiEvent.description() == null ? "" : apiEvent.description().replace("\\", "");
         String eventGroupName = groupName;
         boolean isPartnerEvent = false;
 
