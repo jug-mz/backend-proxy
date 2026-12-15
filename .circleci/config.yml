@@ -3,7 +3,7 @@ version: 2.1
 jobs:
   build:
     docker:
-      - image: ghcr.io/graalvm/graalvm-community:21.0.2-ol9-20240116
+      - image: quay.io/quarkus/ubi10-quarkus-mandrel-builder-image:jdk-25
     resource_class: arm.large
 
     steps:
