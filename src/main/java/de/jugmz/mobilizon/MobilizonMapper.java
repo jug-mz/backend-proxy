@@ -6,10 +6,11 @@ import de.jugmz.mobilizon.model.Address;
 import de.jugmz.mobilizon.model.Event;
 import jakarta.enterprise.context.ApplicationScoped;
 
+import java.time.DayOfWeek;
 import java.time.ZoneId;
 import java.time.ZonedDateTime;
 import java.time.format.DateTimeFormatter;
-import java.util.Locale;
+import java.util.Map;
 import java.util.Objects;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
@@ -20,7 +21,18 @@ import java.util.stream.Stream;
 @ApplicationScoped
 public class MobilizonMapper {
 
-    private static final Locale GERMAN = Locale.GERMAN;
+    /**
+     * German weekday names, spelled out here because the native image does not contain German locale data
+     * and would fall back to abbreviated English names like "Wed".
+     */
+    private static final Map<DayOfWeek, String> GERMAN_WEEKDAYS = Map.of(
+            DayOfWeek.MONDAY, "Montag",
+            DayOfWeek.TUESDAY, "Dienstag",
+            DayOfWeek.WEDNESDAY, "Mittwoch",
+            DayOfWeek.THURSDAY, "Donnerstag",
+            DayOfWeek.FRIDAY, "Freitag",
+            DayOfWeek.SATURDAY, "Samstag",
+            DayOfWeek.SUNDAY, "Sonntag");
 
     public EventDto toDto(Event apiEvent, String groupName) {
 
@@ -29,7 +41,7 @@ public class MobilizonMapper {
         String status = ""; //TBD
         ZonedDateTime beginsOn = apiEvent.beginsOn().withZoneSameInstant(ZoneId.of("Europe/Berlin"));
         String eventDate = beginsOn.format(DateTimeFormatter.ofPattern("dd.MM.yyyy HH:mm"));
-        String weekday = beginsOn.format(DateTimeFormatter.ofPattern("EEEE", GERMAN));
+        String weekday = GERMAN_WEEKDAYS.get(beginsOn.getDayOfWeek());
         String dayMonth = beginsOn.format(DateTimeFormatter.ofPattern("dd.MM."));
         String time = beginsOn.format(DateTimeFormatter.ofPattern("HH:mm"));
         Address physicalAddress = apiEvent.physicalAddress();
