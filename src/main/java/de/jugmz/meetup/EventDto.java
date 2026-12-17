@@ -8,9 +8,11 @@ package de.jugmz.meetup;
  * @param time      time the event starts at, e.g. "18:30"
  * @param venueKnown whether the event has a physical address, otherwise {@code venue} is a placeholder
  * @param address   street and city of the venue, empty if unknown
+ * @param speakers  names of the speakers joined for display, e.g. "Anna, Ben und Carla", empty if unknown
  */
 public record EventDto(String id,
                        String name,
+                       String speakers,
                        Integer rsvpLimit,
                        Integer openRsvp,
                        String status,

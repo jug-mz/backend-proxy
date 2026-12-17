@@ -41,6 +41,7 @@ class PageControllerTest {
                 .then()
                 .statusCode(200)
                 .body(containsString("<span class=\"event-time\">18:30 Uhr</span>"))
+                .body(containsString("<p class=\"event-speakers\">Anna Beispiel und Ben Muster</p>"))
                 .body(containsString("Zu Gast bei <strong>ilume informatik ag</strong>"))
                 .body(containsString("<p class=\"event-address\">Straße 1, 55116 Mainz</p>"))
                 .body(containsString("href=\"https://events.ijug.eu/events/" + UPCOMING_UUID + "/export/ics\""))
@@ -82,6 +83,14 @@ class PageControllerTest {
                 .body(containsString("<link rel=\"canonical\" href=\"https://test.jug-mz.example/event/" + UPCOMING_ID + "\">"))
                 .body(containsString("<meta property=\"og:url\" content=\"https://test.jug-mz.example/event/" + UPCOMING_ID + "\">"))
                 .body(not(containsString("<script")));
+    }
+
+    @Test
+    void eventPageShowsSpeakers() {
+        given().when().get("/event/" + UPCOMING_ID)
+                .then()
+                .statusCode(200)
+                .body(containsString("<p class=\"event-speakers\">Anna Beispiel und Ben Muster</p>"));
     }
 
     @Test
@@ -187,12 +196,13 @@ class PageControllerTest {
     }
 
     @Test
-    void eventDescriptionStartsWithDateAndVenueAndSkipsHeadings() {
+    void eventDescriptionStartsWithDateVenueAndSpeakersAndSkipsHeadings() {
         given().when().get("/event/" + UPCOMING_ID)
                 .then()
                 .statusCode(200)
                 .body(matchesPattern("(?s).*<meta property=\"og:description\" content=\""
-                        + "\\d{2}\\.\\d{2}\\.\\d{4} \\d{2}:\\d{2} Uhr, ilume informatik ag: Beschreibung mit Backslash\">.*"))
+                        + "\\d{2}\\.\\d{2}\\.\\d{4} \\d{2}:\\d{2} Uhr, ilume informatik ag, mit Anna Beispiel und Ben Muster: "
+                        + "Beschreibung mit Backslash\">.*"))
                 .body(not(containsString("content=\"Über das Event")));
     }
 

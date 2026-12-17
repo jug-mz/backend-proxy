@@ -2,6 +2,7 @@ package de.jugmz.mobilizon;
 
 import de.jugmz.mobilizon.model.Address;
 import de.jugmz.mobilizon.model.Event;
+import de.jugmz.mobilizon.model.EventMetadata;
 import de.jugmz.mobilizon.model.Group;
 import de.jugmz.mobilizon.model.OrganizedEvent;
 import io.quarkus.test.Mock;
@@ -50,7 +51,10 @@ public class FakeMobilizonClient implements MobilizonClient {
                 "<h3>Über das Event</h3><p>Beschreibung mit \\\\Backslash\\\\</p>",
                 beginsOn.withZoneSameInstant(ZoneId.of("UTC")),
                 new Address("ilume informatik ag", "Straße 1", "55116", "Mainz"),
-                "https://events.ijug.eu/events/" + uuid);
+                "https://events.ijug.eu/events/" + uuid,
+                List.of(new EventMetadata("mz:plain:abc12", "Speaker", "STRING", "Anna Beispiel"),
+                        new EventMetadata("mz:plain:def34", "Speaker", "STRING", "Ben Muster"),
+                        new EventMetadata("mz:live", "Livestream", "BOOLEAN", "true")));
     }
 
     private static void failIfUnavailable() {

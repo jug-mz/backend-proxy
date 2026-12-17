@@ -1,6 +1,7 @@
 package de.jugmz.mobilizon.model;
 
 import java.time.ZonedDateTime;
+import java.util.List;
 
 public record Event(String id,
                     String uuid,
@@ -9,5 +10,6 @@ public record Event(String id,
                     String description,
                     ZonedDateTime beginsOn,
                     Address physicalAddress,
-                    String url) {
+                    String url,
+                    List<EventMetadata> metadata) {
 }

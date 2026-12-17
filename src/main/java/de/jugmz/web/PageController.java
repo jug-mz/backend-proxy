@@ -137,10 +137,13 @@ public class PageController {
     }
 
     /**
-     * Starts the description with date and venue, which matter most in a link preview of an event.
+     * Starts the description with date, venue and speakers, which matter most in a link preview of an event.
      */
     private PageMeta eventMeta(EventDto event) {
         String intro = event.eventDate() + " Uhr, " + event.venue();
+        if (!event.speakers().isBlank()) {
+            intro += ", mit " + event.speakers();
+        }
         String description = event.summary().isBlank() ? intro : intro + ": " + event.summary();
         return new PageMeta(event.name() + " - " + SITE_TITLE,
                 event.name(),

@@ -56,7 +56,7 @@
         color: white;
     }
 
-    .event-venue, .event-address {
+    .event-venue, .event-address, .event-speakers {
         color: #AAA;
     }
 
@@ -342,6 +342,15 @@ h3 a {
 
 .event:hover .event-title h3 a {
     color: #e20020;
+}
+
+.event-speakers {
+    font-size: 14px;
+    color: #555;
+}
+
+.event-speakers + .event-title {
+    margin-top: -4px !important;
 }
 
 .event-chevron {

@@ -8,6 +8,9 @@
 
     <hgroup class="event-header" id="{event.id}">
         <p>{event.eventDate} | {event.venue}</p>
+        {#if event.speakers}
+        <p class="event-speakers">{event.speakers}</p>
+        {/if}
         <h2>{#if event.isPartnerEvent}«{event.eventGroupName}» {/if}{event.name}</h2>
     </hgroup>
 
