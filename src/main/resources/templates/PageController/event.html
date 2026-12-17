@@ -11,8 +11,6 @@
         <h2>{#if event.isPartnerEvent}«{event.eventGroupName}» {/if}{event.name}</h2>
     </hgroup>
 
-    <p><a href="{event.link}" target="_blank">Teilnehmen auf Mobilizon</a></p>
-
     {#if event.rsvpLimit > 0}
         {#if event.openRsvp < 1}
         <p class="rsvp">Event ausgebucht, trag dich auf der Warteliste ein!</p>
@@ -21,7 +19,7 @@
         {/if}
     {/if}
 
-    <p><a href="{event.iCalLink}">Termin speichern</a></p>
+    {#eventActions event=event /}
 
     <h3>Details zum Event</h3>
     <div class="event-details">
