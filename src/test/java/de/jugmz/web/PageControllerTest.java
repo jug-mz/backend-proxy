@@ -36,6 +36,18 @@ class PageControllerTest {
     }
 
     @Test
+    void indexShowsDateVenueAndActionsOfUpcomingEvents() {
+        given().when().get("/")
+                .then()
+                .statusCode(200)
+                .body(containsString("<span class=\"event-time\">18:30 Uhr</span>"))
+                .body(containsString("Zu Gast bei <strong>ilume informatik ag</strong>"))
+                .body(containsString("<p class=\"event-address\">Straße 1, 55116 Mainz</p>"))
+                .body(containsString("href=\"https://events.ijug.eu/events/" + UPCOMING_UUID + "/export/ics\""))
+                .body(containsString("Auf Mobilizon anmelden"));
+    }
+
+    @Test
     void indexEscapesEventTitles() {
         given().when().get("/")
                 .then()
@@ -70,6 +82,15 @@ class PageControllerTest {
                 .body(containsString("<link rel=\"canonical\" href=\"https://test.jug-mz.example/event/" + UPCOMING_ID + "\">"))
                 .body(containsString("<meta property=\"og:url\" content=\"https://test.jug-mz.example/event/" + UPCOMING_ID + "\">"))
                 .body(not(containsString("<script")));
+    }
+
+    @Test
+    void eventPageShowsActionButtons() {
+        given().when().get("/event/" + UPCOMING_ID)
+                .then()
+                .statusCode(200)
+                .body(containsString("class=\"button button-primary\" href=\"https://events.ijug.eu/events/" + UPCOMING_UUID + "\""))
+                .body(containsString("class=\"button button-secondary\" href=\"https://events.ijug.eu/events/" + UPCOMING_UUID + "/export/ics\""));
     }
 
     @Test

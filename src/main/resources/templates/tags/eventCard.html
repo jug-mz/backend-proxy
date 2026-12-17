@@ -1,0 +1,40 @@
+{@de.jugmz.meetup.EventDto event}
+{@java.lang.Boolean past}
+<li class="event{#if past} past-event{/if}{#if event.isPartnerEvent} partner-event{/if}">
+    <div class="event-date">
+        <span class="event-weekday">{event.weekday}</span>
+        <span class="event-day">{event.dayMonth}</span>
+        {#if !past}
+        <span class="event-time">{event.time} Uhr</span>
+        {/if}
+    </div>
+    <div class="event-body">
+        {#if event.isPartnerEvent}
+        <span class="partner-badge">
+            <small>Partner Event</small>
+        </span>
+        {/if}
+        <div class="event-title" id="{event.id}">
+            <h3><a href="/event/{event.id}">{#if event.isPartnerEvent}«{event.eventGroupName}» {/if}{event.name}</a></h3>
+            <svg class="event-chevron" aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"></path></svg>
+        </div>
+        {#if event.venueKnown}
+        <p class="event-venue">Zu Gast bei <strong>{event.venue}</strong></p>
+        {#if !past && event.address}
+        <p class="event-address">{event.address}</p>
+        {/if}
+        {#else}
+        <p class="event-venue">Ort wird noch bekannt gegeben</p>
+        {/if}
+        {#if !past}
+        {#if event.rsvpLimit > 0}
+            {#if event.openRsvp < 1}
+            <p class="rsvp">Event ausgebucht, trag dich auf der Warteliste ein!</p>
+            {#else}
+            <p class="rsvp">Noch {event.openRsvp} von {event.rsvpLimit} Plätzen frei!</p>
+            {/if}
+        {/if}
+        {#eventActions event=event /}
+        {/if}
+    </div>
+</li>

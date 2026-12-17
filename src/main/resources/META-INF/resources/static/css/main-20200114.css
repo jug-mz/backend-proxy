@@ -32,10 +32,59 @@
 
     .event {
         background-color: #1C1C1E;
+        border-color: #444;
     }
 
-    .event {
-        border-color: #444 !important;
+    .event:hover {
+        border-color: #f83c53;
+    }
+
+    .event .event-title h3 a {
+        color: white !important;
+    }
+
+    .event:hover .event-title h3 a {
+        color: #f83c53 !important;
+    }
+
+    .event-date {
+        background-color: #a81329;
+    }
+
+    .past-event .event-date {
+        background-color: #2C2C2E;
+        color: white;
+    }
+
+    .event-venue, .event-address {
+        color: #AAA;
+    }
+
+    .event-venue strong {
+        color: white;
+    }
+
+    .event-actions a.button-primary {
+        background-color: #a81329;
+        border-color: #a81329;
+        color: white !important;
+    }
+
+    .event-actions a.button-primary:hover {
+        background-color: #8a0f22;
+    }
+
+    .event-actions a.button-secondary {
+        background-color: transparent;
+        border-color: #f83c53;
+    }
+
+    .event-actions a.button-secondary:hover {
+        background-color: #2C2C2E;
+    }
+
+    .event-title h3 a:focus-visible::after {
+        outline-color: white;
     }
 
     .partner-badge>small {
@@ -197,17 +246,206 @@ h3 a {
 }
 
 .event {
+    position: relative;
     display: flex;
-    flex-direction: column;
-    gap: 16px;
-
+    overflow: hidden;
     border: 1px solid #ddd;
     border-radius: 6px;
-    padding: 12px;
+    transition: border-color .15s;
 }
 
-.event > * {
+.event:hover {
+    border-color: #e20020;
+}
+
+.event-date {
+    flex: 0 0 114px;
+    box-sizing: border-box;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    padding: 10px 12px;
+    background-color: #e20020;
+    color: #fff;
+    white-space: nowrap;
+}
+
+.past-event .event-date {
+    background-color: #f2f2f2;
+    color: #1a1a1a;
+}
+
+.event-weekday {
+    font-size: 14px;
+    font-weight: 500;
+}
+
+.event-day {
+    font-size: 24px;
+    font-weight: 700;
+    line-height: 1.1;
+}
+
+.event-time {
+    margin-top: 6px;
+    font-size: 14px;
+    font-weight: 700;
+}
+
+.event-body {
+    flex: 1 1 auto;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    padding: 20px 24px;
+}
+
+.past-event .event-body {
+    padding-bottom: 24px;
+}
+
+.event-body > * {
     margin: 0;
+}
+
+.event-title {
+    display: flex;
+    align-items: flex-start;
+    gap: 16px;
+}
+
+.event-title h3 {
+    flex: 1 1 auto;
+    min-width: 0;
+    margin: 0;
+    font-size: 19px;
+    font-weight: 600;
+    line-height: 1.35;
+}
+
+.event-title h3 a {
+    color: #1a1a1a;
+    font-weight: 600;
+    text-decoration: underline;
+    text-decoration-thickness: 1px;
+    text-underline-offset: 4px;
+}
+
+/* makes the whole card a link to the event details, the buttons are lifted above it */
+.event-title h3 a::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: 6px;
+}
+
+.event:hover .event-title h3 a {
+    color: #e20020;
+}
+
+.event-chevron {
+    flex: none;
+    margin-top: 2px;
+}
+
+.event-venue {
+    margin-top: 4px !important;
+    font-size: 15px;
+    color: #555;
+}
+
+.event-venue strong {
+    color: #1a1a1a;
+    font-weight: 600;
+}
+
+.event-address {
+    font-size: 14px;
+    color: #555;
+}
+
+.event-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin-top: 12px !important;
+}
+
+.event-actions a.button {
+    position: relative;
+    z-index: 1;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    min-height: 44px;
+    box-sizing: border-box;
+    padding: 0 16px;
+    border: 1px solid #e20020;
+    border-radius: 4px;
+    font-size: 15px;
+    font-weight: 600;
+    text-decoration: none;
+}
+
+.event-actions a.button-primary {
+    background-color: #e20020;
+    color: #fff;
+}
+
+.event-actions a.button-primary:hover {
+    background-color: #b80015;
+}
+
+.event-actions a.button-secondary {
+    background-color: #fff;
+    color: #e20020;
+}
+
+.event-actions a.button-secondary:hover {
+    background-color: #fff1f2;
+    color: #8f0010;
+}
+
+.event a:focus-visible, .event-actions a:focus-visible {
+    outline: 3px solid currentColor;
+    outline-offset: 2px;
+}
+
+.event-title h3 a:focus-visible {
+    outline: none;
+}
+
+.event-title h3 a:focus-visible::after {
+    outline: 3px solid #1a1a1a;
+    outline-offset: -3px;
+}
+
+/* on narrow screens the date becomes a bar above the content */
+@media screen and (max-width: 480px) {
+    .event {
+        flex-direction: column;
+    }
+
+    .event-date {
+        flex: none;
+        flex-direction: row;
+        align-items: baseline;
+        gap: 8px;
+        padding: 8px 16px;
+    }
+
+    .event-day {
+        font-size: 19px;
+    }
+
+    .event-time {
+        margin: 0 0 0 auto;
+    }
+
+    .event-body {
+        padding: 16px;
+    }
 }
 
 .partner-badge > small {
